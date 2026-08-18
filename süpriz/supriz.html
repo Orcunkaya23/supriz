@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel...</title>
+    <style>
+        /* Arka plan renkleri ve sayfa düzeni */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        /* Uçuşan Lalelerin Ayarları */
+        .tulip {
+            position: absolute;
+            bottom: -50px;
+            font-size: 2.5rem; /* Lale boyutu */
+            animation: floatUp linear infinite;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        /* Lalelerin yukarı doğru uçma efekti */
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Stitch Görselinin Ayarları */
+        .stitch-container {
+            z-index: 10; /* Lalelerin önünde dursun diye */
+            margin-bottom: 20px;
+        }
+        .stitch-container img {
+            width: 280px;
+            border-radius: 20px;
+            animation: bounce 2s infinite alternate; /* Tatlı tatlı yukarı aşağı sallanma */
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        /* Küçük Notların Kutusu Ayarları */
+        .note {
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 15px 30px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            color: #d13076; /* Tatlı bir pembe/kırmızı tonu */
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            max-width: 80%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out; /* Yazının yavaşça gelip gitme efekti */
+            z-index: 10;
+            min-height: 35px;
+        }
+
+        .show-note {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Stitch Animasyonu (Buraya internetten tatlı bir Stitch GIF'i koyduk) -->
+    <div class="stitch-container">
+        <img src="https://media.tenor.com/FwL8ZqM78RMAAAAi/stitch-love.gif" alt="Sevimli Stitch">
+    </div>
+
+    <!-- Küçük Notların Görüneceği Alan -->
+    <div id="note-box" class="note"></div>
+
+    <script>
+        // 1. KÜÇÜK NOTLARINI BURAYA YAZABİLİRSİN
+        // Tırnak içindeki yazıları kendi istediğin gibi değiştirebilir, virgül koyarak yeni satırlar ekleyebilirsin.
+        const notes = [
+            "Merhaba Bitanem! ❤️",
+            "Sana en sevdiğin lalelerden getirdim... 🌷",
+            "Tıpkı Stitch'in Lilo'yu sevdiği gibi...",
+            "Sen de benim en değerlim, 'Ohana'msın. 🌺",
+            "Her zaman yanımda olmanı istiyorum. 💖",
+            "Seninle geçirdiğim her an, hayatımın en güzel anı. 🌸",
+            "Sana olan sevgim, laleler gibi her zaman taze ve canlı kalacak. 🌷",
+            "Seni düşündüğümde yüzümde bir gülümseme beliriyor. 😊",
+            "Sen benim en büyük sürprizimsin! 🎁",
+        ];
+
+        let noteIndex = 0;
+        const noteBox = document.getElementById("note-box");
+
+        function showNextNote() {
+            noteBox.classList.remove("show-note"); // Önce yazıyı yavaşça sil
+            
+            setTimeout(() => {
+                noteBox.innerText = notes[noteIndex]; // Yeni yazıyı al
+                noteBox.classList.add("show-note"); // Görünür yap
+                
+                noteIndex++;
+                if (noteIndex >= notes.length) {
+                    noteIndex = 0; // Notlar bitince tekrar başa sarsın
+                }
+            }, 1000); // 1 saniye boşluk bırak
+        }
+
+        // İlk notu göster ve her 4 saniyede bir değiştir
+        showNextNote();
+        setInterval(showNextNote, 4500); // 4500 = 4.5 saniye (Süreyi buradan uzatıp kısaltabilirsin)
+
+        // 2. UÇUŞAN LALELER KODU
+        function createTulip() {
+            const tulip = document.createElement("div");
+            tulip.classList.add("tulip");
+            tulip.innerText = "🌷"; // Lale emojisi
+            
+            // Ekranın altından rastgele bir yerden çıksın
+            tulip.style.left = Math.random() * 100 + "vw";
+            
+            // Rastgele bir hızda uçsun (4 ile 7 saniye arası)
+            tulip.style.animationDuration = Math.random() * 3 + 4 + "s"; 
+            
+            document.body.appendChild(tulip);
+
+            // Ekrandan çıkan laleyi hafıza dolmasın diye sil
+            setTimeout(() => {
+                tulip.remove();
+            }, 7000);
+        }
+
+        // Her 400 milisaniyede yeni bir lale üret
+        setInterval(createTulip, 400);
+    </script>
+</body>
+</html>
