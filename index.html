@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Süpriz Mesajlar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400;600&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #d81b60;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .grid-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .envelope {
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            user-select: none;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .envelope:hover {
+            transform: scale(1.15) translateY(-5px);
+        }
+
+        .envelope.opened {
+            opacity: 0.6;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+
+        /* Modal (Açılır Pencere) Tasarımı */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 80%;
+            width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #ffdde1;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-number {
+            font-size: 1.2rem;
+            color: #999;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .modal-text {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-text strong {
+            color: #d81b60;
+            font-size: 1.5rem;
+            display: block;
+            margin-top: 15px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .close-btn {
+            background: #d81b60;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ad144b;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Kalpli Mektuplar</h1>
+    <div class="grid-container" id="envelopeGrid">
+        <!-- JS ile 3-4-3 düzeninde oluşturulacak -->
+    </div>
+
+    <!-- Zarf İçeriği Modalı -->
+    <div class="modal" id="messageModal">
+        <div class="modal-content">
+            <div class="modal-number" id="modalNumber"></div>
+            <div class="modal-text" id="modalText"></div>
+            <button class="close-btn" onclick="closeModal()">Kapat</button>
+        </div>
+    </div>
+
+    <script>
+        // İhtiyacına göre diğer mesajları buradan güncelleyebilirsin
+        const messages = [
+            "Benimle her şeyi konuşabilirsin.", // 1
+            "Avukat Hanım ❤️.", // 2
+            "Günün her ne kadar kötü geçerse geçsin ben her zaman yanındayım", // 3
+            "Sen farkında olmasan da<br><br>gülüşün beni her zaman<br><br>mutlu ediyor. ❤️", // 4 (Senin metnin)
+            "Aramızda ki mesafe sadece sayılardan ibaret.", // 5
+            "Umarım her zaman seninle olabilirim.", // 6
+            "Keşke şuan yanında olabilsem.", // 7
+            "O güzel yüzünün gülmesi için elimden gelen her şeyi yaparım.", // 8
+            "Sen benim karşıma çıkan en güzel iyikimsin.", // 9
+            "Aslında bunların hepsinin<br><br>tek bir cevabı var...<br><strong>Seni Seviyorum.</strong>" // 10 (Senin metnin)
+        ];
+
+        const layout = [3, 4, 3]; // 3-4-3 Zarflı dizilim
+        const grid = document.getElementById('envelopeGrid');
+        let messageIndex = 0;
+
+        // Zarfları 3-4-3 düzeninde ekrana çizme
+        layout.forEach(count => {
+            const row = document.createElement('div');
+            row.className = 'row';
+            
+            for (let i = 0; i < count; i++) {
+                const env = document.createElement('div');
+                env.className = 'envelope';
+                env.innerHTML = '💌';
+                
+                const currentIndex = messageIndex; // Closure için mevcut indexi sakla
+                
+                env.onclick = function() {
+                    openModal(currentIndex, this);
+                };
+                
+                row.appendChild(env);
+                messageIndex++;
+            }
+            grid.appendChild(row);
+        });
+
+        const modal = document.getElementById('messageModal');
+        const modalNumber = document.getElementById('modalNumber');
+        const modalText = document.getElementById('modalText');
+
+        function openModal(index, element) {
+            // Zarf numarası formatı (Örn: #04)
+            const numStr = (index + 1 < 10) ? '0' + (index + 1) : (index + 1);
+            
+            modalNumber.innerText = `#${numStr}`;
+            modalText.innerHTML = messages[index]; // <br> etiketleri çalışsın diye innerHTML
+            
+            modal.classList.add('show');
+            
+            // İsteğe bağlı: Zarf tıklandıktan sonra açık mektup emojisine dönsün
+            element.innerHTML = '📬'; 
+            element.classList.add('opened');
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+        }
+
+        // Modal dışına tıklanırsa da kapansın
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
